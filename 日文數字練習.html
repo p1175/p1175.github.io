@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>日文數字練習</title>
+<meta name="claude:search" content="日文數字讀法練習網頁。可練數字、序數、時間、日期、量詞和加減乘除，以隨機卡片或列表顯示假名讀音並播放發音。">
+<style>
+:root{color-scheme:light;--bg:#e8eef3;--card:#fff;--ink:#17324d;--mute:#5b7083;--red:#c92f45;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1b28;--card:#1b2c3f;--ink:#e8f0f7;--mute:#9db0c2;--red:#ff7a8a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1b28;--card:#1b2c3f;--ink:#e8f0f7;--mute:#9db0c2;--red:#ff7a8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif}
+main{max-width:30rem;margin:auto;padding:1rem}
+h1{font-size:1.3rem;margin:.5rem 0}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--mute);border-radius:.5rem;padding:.5rem .8rem;cursor:pointer}
+.row{display:flex;gap:.5rem;margin:.7rem 0}
+.row>*{flex:1;min-width:0}
+#card{width:100%;min-height:15rem;border:0;border-top:6px solid var(--red);overflow-wrap:anywhere}
+.q{display:block;font:700 2.5rem/1.4 "Noto Serif JP",serif}
+.a{display:block;color:var(--red);font-size:1.3rem}
+li{display:flex;gap:.5rem;align-items:center;border-bottom:1px solid var(--mute);padding:.4rem 0}
+li b{flex:0 0 40%}
+li .a{flex:1;min-width:0;font-size:1rem;overflow-wrap:anywhere}
+ul{padding:0;list-style:none}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>日文數字練習</h1>
+<div class="row"><select id="cat" aria-label="分類"></select><select id="view" aria-label="顯示方式"><option value="card">隨機卡片</option><option value="list">列表</option></select></div>
+<div id="cardBox">
+<button id="card"></button>
+<div class="row"><button id="say">聽發音</button><button id="next">下一張</button></div>
+</div>
+<div id="listBox" hidden>
+<div class="row"><select id="kana" aria-label="假名顯示方式"><option value="hide">按鈕揭示假名</option><option value="show">直接顯示假名</option></select><button id="re">換一批題目</button></div>
+<ul id="list"></ul>
+</div>
+</main>
+<script>
+const S=s=>s.split(" "),$=id=>document.getElementById(id);
+const one=["",..."いち に さん よん ご ろく なな はち きゅう".split(" ")];
+const hun=["",...S("ひゃく にひゃく さんびゃく よんひゃく ごひゃく ろっぴゃく ななひゃく はっぴゃく きゅうひゃく")];
+const sen=["",...S("せん にせん さんぜん よんせん ごせん ろくせん ななせん はっせん きゅうせん")];
+function four(n){const t=Math.floor(n/10)%10;return sen[Math.floor(n/1000)]+hun[Math.floor(n/100)%10]+(t?(t>1?one[t]:"")+"じゅう":"")+one[n%10]}
+function read(n){
+  if(!n)return"ゼロ";
+  const m=Math.floor(n/10000);
+  let h=m?four(m)+"まん":"";
+  if(Math.floor(m/1000)==1)h="いっ"+h;
+  return h+four(n%10000);
+}
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const C={
+ 個:S("いっこ にこ さんこ よんこ ごこ ろっこ ななこ はっこ きゅうこ じゅっこ"),
+ 冊:S("いっさつ にさつ さんさつ よんさつ ごさつ ろくさつ ななさつ はっさつ きゅうさつ じゅっさつ"),
+ 枚:S("いちまい にまい さんまい よんまい ごまい ろくまい ななまい はちまい きゅうまい じゅうまい"),
+ 本:S("いっぽん にほん さんぼん よんほん ごほん ろっぽん ななほん はっぽん きゅうほん じゅっぽん"),
+ 匹:S("いっぴき にひき さんびき よんひき ごひき ろっぴき ななひき はっぴき きゅうひき じゅっぴき"),
+ 杯:S("いっぱい にはい さんばい よんはい ごはい ろっぱい ななはい はっぱい きゅうはい じゅっぱい"),
+ 台:S("いちだい にだい さんだい よんだい ごだい ろくだい ななだい はちだい きゅうだい じゅうだい"),
+ 人:S("ひとり ふたり さんにん よにん ごにん ろくにん ななにん はちにん きゅうにん じゅうにん"),
+ 歳:S("いっさい にさい さんさい よんさい ごさい ろくさい ななさい はっさい きゅうさい じゅっさい"),
+ 回:S("いっかい にかい さんかい よんかい ごかい ろっかい ななかい はっかい きゅうかい じゅっかい"),
+ 階:S("いっかい にかい さんがい よんかい ごかい ろっかい ななかい はっかい きゅうかい じゅっかい"),
+ 分:S("いっぷん にふん さんぷん よんぷん ごふん ろっぷん ななふん はっぷん きゅうふん じゅっぷん")
+};
+function count(u,n){
+  if(u=="歳"&&n==20)return"はたち";
+  const t=Math.floor(n/10),d=n%10;
+  if(!d)return(t>1?one[t]:"")+C[u][9];
+  let r=C[u][d-1];
+  if(u=="人"&&t&&d<3)r=one[d]+"にん";
+  return(t?read(t*10):"")+r;
+}
+const hours=S("いちじ にじ さんじ よじ ごじ ろくじ しちじ はちじ くじ じゅうじ じゅういちじ じゅうにじ");
+const months=S("いちがつ にがつ さんがつ しがつ ごがつ ろくがつ しちがつ はちがつ くがつ じゅうがつ じゅういちがつ じゅうにがつ");
+const early=S("ついたち ふつか みっか よっか いつか むいか なのか ようか ここのか とおか");
+function day(d){
+  if(d<=10)return early[d-1];
+  if(d==20)return"はつか";
+  const t=read(Math.floor(d/10)*10),u=d%10;
+  return u==4?t+"よっか":t+(u==7?"しち":u==9?"く":one[u])+"にち";
+}
+const num=n=>[n.toLocaleString("en"),read(n)];
+const yen=n=>[n.toLocaleString("en")+"円",read(n).replace(/よん$/,"よ")+"えん"];
+const hm=(h,m)=>[h+"時"+(m?m+"分":""),hours[h-1]+(m?count("分",m):"")];
+const md=(m,d)=>[m+"月"+d+"日",months[m-1]+day(d)];
+function math(){
+  const op=rnd(0,3);let a=rnd(1,op<2?99:12),b=rnd(1,op<2?99:9),c;
+  if(op==1&&b>a)[a,b]=[b,a];
+  if(op==3){c=a;a=a*b}else c=op==0?a+b:op==1?a-b:a*b;
+  return[`${a} ${"＋−×÷"[op]} ${b} ＝`,`${read(a)} ${S("たす ひく かける わる")[op]} ${read(b)} は ${read(c)}`,c];
+}
+const basic=[...range(0,20),...range(3,10).map(i=>i*10),...range(1,9).map(i=>i*100),...range(1,9).map(i=>i*1000),10000];
+const fixed=(name,items)=>({name,list:()=>items});
+const made=(name,gen)=>({name,gen,list:()=>range(1,20).map(gen)});
+const cats=[
+ fixed("基本數字",basic.map(num)),
+ made("大數字（隨機）",()=>num(rnd(100,99999999))),
+ made("金額",()=>yen(rnd(1,999)*[1,10,100][rnd(0,2)])),
+ fixed("序數：～番目",range(1,20).map(n=>[n+"番目",read(n).replace(/よん$/,"よん")+"ばんめ"])),
+ fixed("序數：～回目",range(1,20).map(n=>[n+"回目",count("回",n)+"め"])),
+ fixed("序數：～つ目",S("ひとつ ふたつ みっつ よっつ いつつ むっつ ななつ やっつ ここのつ").map((r,i)=>[i+1+"つ目",r+"め"])),
+ {name:"時間",gen:()=>hm(rnd(1,12),rnd(0,59)),list:()=>[...range(1,12).map(h=>hm(h,0)),...[...range(1,10),15,30,45].map(m=>[m+"分",count("分",m)])]},
+ {name:"日期",gen:()=>{const m=rnd(1,12);return md(m,rnd(1,new Date(2028,m,0).getDate()))},list:()=>[...months.map((r,i)=>[i+1+"月",r]),...range(1,31).map(d=>[d+"日",day(d)])]},
+ fixed("星期",[..."月火水木金土日"].map((c,i)=>[c+"曜日",S("げつ か すい もく きん ど にち")[i]+"ようび"])),
+ ...S("個 冊 枚 本 匹 杯 台 人 歳 回 階").map(u=>fixed("量詞：～"+u,range(1,20).map(n=>[n+u,count(u,n)]))),
+ made("加減乘除",math)
+];
+cats.forEach((c,i)=>$("cat").add(new Option(c.name,i)));
+let cur,open=false;
+function speak(t){
+  if(!window.speechSynthesis)return;
+  const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.rate=.85;
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;e.className=cls||"";return e};
+function show(){$("card").replaceChildren(el("span",cur[0],"q"),el("span",open?cur[1]+(cur.length>2?`（答案 ${cur[2]}）`:""):"想一想怎麼唸，點一下看答案","a"))}
+function next(){
+  const c=cats[$("cat").value];let n;
+  do{if(c.gen)n=c.gen();else{const l=c.list();n=l[rnd(0,l.length-1)]}}while(cur&&n[0]==cur[0]);
+  cur=n;open=false;show();
+}
+let items=[];
+function list(){items=cats[$("cat").value].list();render()}
+function render(){
+  const direct=$("kana").value=="show";
+  $("list").replaceChildren(...items.map(x=>{
+    const li=el("li",""),a=direct?el("span",x[1],"a"):el("button","看讀音","a"),s=el("button","聽");
+    a.onclick=()=>a.textContent=x[1];s.onclick=()=>speak(x[1]);
+    li.append(el("b",x[0]),a,s);return li;
+  }));
+}
+function refresh(){
+  const isList=$("view").value=="list";
+  $("cardBox").hidden=isList;$("listBox").hidden=!isList;
+  if(isList){$("re").hidden=!(cats[$("cat").value].gen);list()}else{cur=null;next()}
+}
+$("cat").onchange=$("view").onchange=refresh;
+$("card").onclick=()=>{open=!open;show()};
+$("next").onclick=next;
+$("say").onclick=()=>speak(cur[1]);
+$("re").onclick=list;
+try{if(localStorage.getItem("numkana")=="show")$("kana").value="show"}catch(e){}
+$("kana").onchange=()=>{try{localStorage.setItem("numkana",$("kana").value)}catch(e){}render()};
+refresh();
+</script>
+</body>
+</html>
